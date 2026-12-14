@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "/Users/ebyanh/muse./frontend",
+  "configFile": null,
+  "mode": "development",
+  "pid": 76996,
+  "startTime": "darwin:Mon Dec 14 04:35:12 2026",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": []
+  }
+}

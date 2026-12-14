@@ -1,78 +1,38 @@
+# muse.
 
-# muse. 🎨
+A visual discovery and social inspiration website for finding, saving, and sharing ideas.
 
-## Project Description
-Muse is a creative inspiration platform designed as an alternative to Pinterest. It allows users to discover, upload, save, and organize images through personalized inspiration boards.
+## Run locally
 
-The goal of Muse is to provide an authentic, user-friendly experience without advertisements or AI-generated posts. Users can explore creative ideas while maintaining control over the content they discover.
+Install the Python dependency and start the Flask server:
 
-## Problem Statement
-Many inspiration platforms contain advertisements and AI-generated content that can make it difficult for users to discover authentic creative work. Muse aims to provide a cleaner environment focused on genuine creativity and inspiration.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+MUSE_EMAIL_MODE=console MUSE_PORT=5050 python app.py
+```
 
-## Target Audience
-Muse is designed for individuals interested in:
-- Fashion
-- Interior design
-- Art and illustration
-- Photography
-- Lifestyle and creative projects
+Then open `http://127.0.0.1:5050`. In local console email mode, verification links are shown in the server output and on the sign-up screen instead of being emailed. This mode is restricted to local requests and is for development only. The Flask backend serves the site, idea feed, accounts, and media uploads. Uploaded media, account details, and saved ideas are stored in `uploads/` and `muse.db`. Images and fonts load from Unsplash and Google Fonts.
 
-## Planned Features
-- User registration and login
-- Personalized user profiles
-- Image browsing and discovery
-- Custom inspiration boards
-- Image uploads and saving
-- AI-assisted image categorization
-- Personalized content recommendations
-- Topic-based search
+## Explore
 
-## Technology Stack
+- Search ideas by title, creator, category, media type, or tags.
+- Filter the feed by category and image, GIF, or video.
+- Create an account with an email address and password, verify your address, and access your saved ideas across sign-ins. Browse as a guest if you prefer.
+- Guests keep saved ideas in their browser; signed-in members sync them to their account.
+- Open an idea to see its details, preview videos, send it with your device's share sheet, or copy a direct link.
+- Add images and videos from your device with **Create**.
 
-**Frontend:**
-- React
-- JavaScript
-- CSS
+## Publish on Render
 
-**Backend:**
-- Node.js
-- Express.js
+The included `render.yaml` configures a Render web service and a persistent disk for the SQLite database and uploaded media. To publish:
 
-**Database:**
-- SQLite
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint**, connect the repository, and apply the `render.yaml` configuration.
+3. Wait for the first deploy to finish. Render will provide a public HTTPS URL; idea share links use that URL automatically.
+4. Configure an SMTP provider in the service's environment settings (`MUSE_SMTP_HOST`, `MUSE_SMTP_PORT`, `MUSE_SMTP_USERNAME`, `MUSE_SMTP_PASSWORD`, and `MUSE_SMTP_FROM`) so signup verification emails can be sent. Set `MUSE_PUBLIC_URL` to your public site URL if your provider or proxy requires an explicit verification-link origin.
 
-**Deployment:**
-- Google Cloud Run
+The Blueprint uses a paid Render web service and a 1 GB persistent disk. It generates a session secret and prompts for SMTP credentials when creating the service. Review [Render's pricing](https://render.com/pricing) before applying it. You can connect a custom domain later in the Render dashboard.
 
-## AI Integration Strategy
-Muse will use AI to improve content discovery through optional image categorization and personalized recommendations based on user interests.
-
-AI will not be used to generate posts or images. The purpose of AI integration is to help users discover relevant creative content while preserving the platform's focus on authentic work.
-
-## Development Plan
-
-### Sprint 1 – MVP (Unit 12)
-- Implement user registration and login.
-- Develop user profiles.
-- Create the image browsing page.
-- Implement image uploading.
-- Create inspiration boards.
-- Allow users to save images to boards.
-
-### Sprint 2 – Final Project (Unit 14)
-- Implement AI-assisted image categorization.
-- Develop personalized recommendations.
-- Add topic-based search.
-- Improve the user interface.
-- Perform application testing and bug fixes.
-- Deploy the completed application.
-
-## Project Goals
-- Create a functional creative inspiration platform.
-- Provide an advertisement-free experience.
-- Allow users to organize and save creative ideas.
-- Improve content discovery through AI-assisted features.
-- Prioritize authentic content rather than AI-generated posts.
-
-## Project Status
-Currently in the planning and development preparation stage.
+Email verification links expire after 24 hours. Without SMTP settings, account signup and verification email delivery are unavailable. This is an early prototype; saved ideas are private to each account, while uploaded ideas appear in the shared public feed.
