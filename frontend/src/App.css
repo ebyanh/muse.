@@ -1,0 +1,16 @@
+.file-input { display: none; }
+.auth-dialog { width: min(440px, calc(100vw - 32px)); max-height: 90vh; overflow-y: auto; padding: 0; border: 0; border-radius: 17px; background: #fbfaf6; }
+.auth-dialog::backdrop { background: #1717148a; backdrop-filter: blur(4px); }
+.auth-dialog .auth-card { width: 100%; border: 0; box-shadow: none; }
+.auth-dialog .dialog-close { position: sticky; float: right; top: 8px; margin-bottom: -42px; }
+.verification-link { margin: 12px 0; text-decoration: none; }
+.dialog-visual video { display: block; max-width: 100%; max-height: 70vh; object-fit: contain; }
+.board-actions { align-items: center; }
+.feed-actions .board-actions button { min-height: 34px; }
+.comment-list { scrollbar-color: #c9c6bc transparent; }
+@media (max-width: 620px) {
+  .auth-dialog .auth-card { padding: 30px 24px 23px; }
+  .board-form, .board-picker, .upload-composer { padding: 24px; }
+  .board-picker-footer { align-items: flex-start; flex-direction: column; }
+  .board-picker-footer .compose-actions { width: 100%; justify-content: flex-end; }
+}

@@ -1,0 +1,15 @@
+services:
+  muse:
+    build: .
+    container_name: muse
+    ports:
+      - "5051:5051"
+    environment:
+      NODE_ENV: production
+      MUSE_PORT: "5051"
+      MUSE_DATABASE: /app/muse.db
+      MUSE_UPLOAD_DIR: /app/uploads
+    volumes:
+      - ./muse.db:/app/muse.db
+      - ./uploads:/app/uploads
+    restart: unless-stopped

@@ -4,16 +4,14 @@ A visual discovery and social inspiration website for finding, saving, and shari
 
 ## Run locally
 
-Install the Python dependency and start the Flask server:
+Install the Node dependencies and start Muse with the Express API and React development client:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-MUSE_EMAIL_MODE=console MUSE_PORT=5050 python app.py
+npm install
+MUSE_EMAIL_MODE=console npm run dev
 ```
 
-Then open `http://127.0.0.1:5050`. In local console email mode, verification links are shown in the server output and on the sign-up screen instead of being emailed. This mode is restricted to local requests and is for development only. The Flask backend serves the site, idea feed, accounts, and media uploads. Uploaded media, account details, and saved ideas are stored in `uploads/` and `muse.db`. Images and fonts load from Unsplash and Google Fonts.
+Then open `http://127.0.0.1:5051`. In local console email mode, verification links are shown in the server output and on the sign-up screen instead of being emailed. This mode is restricted to local requests and is for development only. The Express backend serves the API and Vite serves the React client. Uploaded media, account details, saved ideas, boards, and comments are stored in `uploads/` and `muse.db`. Images and fonts load from Unsplash and Google Fonts.
 
 ## Explore
 
@@ -26,7 +24,7 @@ Then open `http://127.0.0.1:5050`. In local console email mode, verification lin
 
 ## Publish on Render
 
-The included `render.yaml` configures a Render web service and a persistent disk for the SQLite database and uploaded media. To publish:
+The included `render.yaml` configures a Node.js Render web service and a persistent disk for the SQLite database and uploaded media. To publish:
 
 1. Push this repository to GitHub.
 2. In Render, choose **New → Blueprint**, connect the repository, and apply the `render.yaml` configuration.
@@ -35,4 +33,4 @@ The included `render.yaml` configures a Render web service and a persistent disk
 
 The Blueprint uses a paid Render web service and a 1 GB persistent disk. It generates a session secret and prompts for SMTP credentials when creating the service. Review [Render's pricing](https://render.com/pricing) before applying it. You can connect a custom domain later in the Render dashboard.
 
-Email verification links expire after 24 hours. Without SMTP settings, account signup and verification email delivery are unavailable. This is an early prototype; saved ideas are private to each account, while uploaded ideas appear in the shared public feed.
+Email verification links expire after 24 hours. Without SMTP settings, account signup and verification email delivery are unavailable outside local console mode. The production Node server keeps using the existing SQLite schema and can verify existing Werkzeug PBKDF2 and scrypt password hashes, so existing accounts do not need to be recreated. The Python Flask files are no longer part of the local or Render launch path.
