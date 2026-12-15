@@ -46,14 +46,10 @@
 
         <div class="sidebar-section collections-section">
           <div class="section-heading">
-            <p class="sidebar-label">YOUR COLLECTIONS</p>
-            <button class="icon-button small-icon" id="new-collection" aria-label="Create a collection" title="New collection">＋</button>
+            <p class="sidebar-label">YOUR BOARDS</p>
+            <button class="icon-button small-icon" id="new-collection" aria-label="Create a board" title="New board">＋</button>
           </div>
-          <div class="collection-list" id="collection-list">
-            <button class="collection-link" data-collection="Interior mood"><span class="collection-dot dot-lilac"></span>Interior mood</button>
-            <button class="collection-link" data-collection="Little escapes"><span class="collection-dot dot-coral"></span>Little escapes</button>
-            <button class="collection-link" data-collection="Things to make"><span class="collection-dot dot-green"></span>Things to make</button>
-          </div>
+          <div class="collection-list" id="collection-list" aria-live="polite"></div>
         </div>
 
         <div class="sidebar-bottom">
@@ -122,7 +118,13 @@
                 <p class="eyebrow feed-eyebrow">YOUR DAILY DOSE OF INSPIRATION</p>
                 <h2 id="feed-title">Made for your mood <span aria-hidden="true">✳</span></h2>
               </div>
-              <button class="sort-button" id="sort-button"><span aria-hidden="true">☷</span> For you <span class="sort-caret">⌄</span></button>
+              <div class="feed-actions">
+                <button class="sort-button" id="sort-button"><span aria-hidden="true">☷</span> For you <span class="sort-caret">⌄</span></button>
+                <div class="board-actions" id="board-actions" hidden>
+                  <button id="rename-board" type="button">Rename</button>
+                  <button id="delete-board" type="button">Delete</button>
+                </div>
+              </div>
             </div>
             <div class="filter-row">
               <div class="category-filters" role="group" aria-label="Filter by category">
