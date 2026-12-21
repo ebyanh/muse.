@@ -1,34 +1,26 @@
-FROM node:22-bookworm-slim
+FROM node:22-bookworm-slim AS build
 
 WORKDIR /app
 
 COPY package*.json ./
-
 RUN npm ci
 
 COPY . .
-
 RUN npm run build
 
+FROM node:22-bookworm-slim AS runtime
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY server.js ./server.js
+COPY --from=build /app/frontend/dist ./frontend/dist
+
 ENV NODE_ENV=production
+ENV MUSE_PORT=8080
 
 EXPOSE 8080
-
-CMD ["npm", "start"]FROM node:22-bookworm-slim
-
-WORKDIR /app
-
-COPY package*.json ./
-
-RUN npm ci
-
-COPY . .
-
-RUN npm run build
-
-ENV NODE_ENV=production
-ENV MUSE_PORT=5051
-
-EXPOSE 5051
 
 CMD ["npm", "start"]

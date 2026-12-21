@@ -258,15 +258,8 @@ export default function App() {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
-      if (signingUp) {
-        setPendingEmail(result.email || email);
-        setVerificationUrl(result.verificationUrl || "");
-        setAuthMode("pending");
-        setAuthMessage(result.message);
-      } else {
-        await acceptAuthentication(result);
-        notify(`Welcome back to Muse, ${result.user.email}`);
-      }
+      await acceptAuthentication(result);
+      notify(signingUp ? `Welcome to Muse, ${result.user.email}` : `Welcome back to Muse, ${result.user.email}`);
     } catch (error) {
       if (error.status === 403 && error.result?.email) setPendingEmail(error.result.email);
       setAuthMessage(error.message);
