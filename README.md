@@ -1,36 +1,134 @@
-# muse.
+# Muse
 
-A visual discovery and social inspiration website for finding, saving, and sharing ideas.
+Muse is a visual discovery and social inspiration app for finding, saving, organizing, and sharing ideas.
 
-## Run locally
+## Project Status
 
-Install the Node dependencies and start Muse with the Express API and React development client:
+The active application uses Node.js 22+, Express, React, Vite, and SQLite. The site supports idea discovery and filters, guest and email/password accounts with immediate sign-in, saved ideas, image/video uploads, editable posts, comments, and personal boards. Boards can contain built-in ideas and uploaded posts.
+
+Account data and content are stored in `muse.db`; uploaded media is stored in `uploads/`. The Node app reuses the existing SQLite schema and supports the legacy Werkzeug PBKDF2 and scrypt password hashes. The Python/Flask files remain as historical prototype files and are not used by the current local, Docker, or Render launch paths.
+
+This is an early-stage app. SQLite plus local media storage are intended for the included single-service deployment setup.
+
+## Requirements
+
+- Node.js 22 or newer and npm
+- Docker Desktop and Docker Compose, if using containers
+
+## Local Development
+
+Install dependencies and run the Express server with Vite's React development middleware:
 
 ```bash
-npm install
-MUSE_EMAIL_MODE=console npm run dev
+npm ci
+npm run dev
 ```
 
-Then open `http://127.0.0.1:5051`. In local console email mode, verification links are shown in the server output and on the sign-up screen instead of being emailed. This mode is restricted to local requests and is for development only. The Express backend serves the API and Vite serves the React client. Uploaded media, account details, saved ideas, boards, and comments are stored in `uploads/` and `muse.db`. Images and fonts load from Unsplash and Google Fonts.
+Open `http://127.0.0.1:5051`. Account creation signs users in immediately and does not send or require a verification email.
 
-## Explore
+Useful commands:
 
-- Search ideas by title, creator, category, media type, or tags.
-- Filter the feed by category and image, GIF, or video.
-- Create an account with an email address and password, verify your address, and access your saved ideas across sign-ins. Browse as a guest if you prefer.
-- Guests keep saved ideas in their browser; signed-in members sync them to their account.
-- Open an idea to see its details, preview videos, send it with your device's share sheet, or copy a direct link.
-- Add images and videos from your device with **Create**.
+```bash
+npm run build       # create frontend/dist for production
+npm start           # serve the production build and API
+npm audit --omit=dev
+```
 
-## Publish on Render
+`MUSE_PORT` changes the local port. `MUSE_DATABASE` and `MUSE_UPLOAD_DIR` override the default `muse.db` and `uploads/` paths. Set `MUSE_SECRET_KEY` to a persistent random value outside local development.
 
-The included `render.yaml` configures a Node.js Render web service and a persistent disk for the SQLite database and uploaded media. To publish:
+## Docker Compose
 
-1. Push this repository to GitHub.
-2. In Render, choose **New → Blueprint**, connect the repository, and apply the `render.yaml` configuration.
-3. Wait for the first deploy to finish. Render will provide a public HTTPS URL; idea share links use that URL automatically.
-4. Configure an SMTP provider in the service's environment settings (`MUSE_SMTP_HOST`, `MUSE_SMTP_PORT`, `MUSE_SMTP_USERNAME`, `MUSE_SMTP_PASSWORD`, and `MUSE_SMTP_FROM`) so signup verification emails can be sent. Set `MUSE_PUBLIC_URL` to your public site URL if your provider or proxy requires an explicit verification-link origin.
+Build and run the production container:
 
-The Blueprint uses a paid Render web service and a 1 GB persistent disk. It generates a session secret and prompts for SMTP credentials when creating the service. Review [Render's pricing](https://render.com/pricing) before applying it. You can connect a custom domain later in the Render dashboard.
+```bash
+docker compose build
+docker compose up -d
+docker compose logs -f muse
+```
 
-Email verification links expire after 24 hours. Without SMTP settings, account signup and verification email delivery are unavailable outside local console mode. The production Node server keeps using the existing SQLite schema and can verify existing Werkzeug PBKDF2 and scrypt password hashes, so existing accounts do not need to be recreated. The Python Flask files are no longer part of the local or Render launch path.
+Open `http://127.0.0.1:5051`. Compose mounts `muse.db` and `uploads/` from the project directory so data persists across container rebuilds. Stop the service with `docker compose down`.
+
+## Features
+
+- Search by title, creator, category, media type, and tags; filter the feed by category and media type.
+- Browse as a guest or create an email/password account with immediate sign-in; email verification is not required.
+- Save ideas locally as a guest or sync them to an account.
+- Create boards with names and descriptions, save posts to multiple boards, view board contents, and rename or delete boards.
+- Upload images and videos with editable titles before publishing; edit or delete your own posts.
+- Comment on uploaded posts; comments display the author and date, and only the comment author can delete them.
+- Open ideas for details and video previews, use the device share sheet, or copy a direct link.
+
+## Configuration
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` / `MUSE_PORT` | HTTP port; defaults to `5051` locally. |
+| `MUSE_DATABASE` | SQLite database path; defaults to `muse.db`. |
+| `MUSE_UPLOAD_DIR` | Uploaded media directory; defaults to `uploads/`. |
+| `MUSE_SECRET_KEY` | Session signing secret; set a persistent secret in deployment. |
+| `MUSE_COOKIE_SECURE` | Set to `1` when serving over HTTPS. |
+
+Email is not required for account verification. Sign-up uses the provided email as the account identifier and creates an active session immediately.
+
+## Render Deployment
+
+`render.yaml` defines a Node web service, build/start commands, a persistent disk for the database and uploads, and environment settings. To deploy, push the repository to GitHub, create a Render Blueprint from it, and apply the configuration. The Blueprint generates `MUSE_SECRET_KEY`. The configured service and 1 GB disk may incur charges; check current Render pricing before deploying.
+
+## Google Cloud Run
+
+Muse is currently deployed publicly in `us-central1` at [https://muse-944888406466.us-central1.run.app](https://muse-944888406466.us-central1.run.app). Account creation signs users in immediately without email verification. The service uses Cloud Run's ephemeral filesystem for SQLite and uploads, so user data is not durable across instance replacement; configure Cloud SQL and Cloud Storage before production use.
+
+## GitHub Actions
+
+The workflow in `.github/workflows/ci.yml` runs on pushes and pull requests. It installs dependencies from `package-lock.json`, builds the React frontend, runs the API integration tests, audits production dependencies, and builds the Docker image.
+
+`.github/workflows/deploy.yml` deploys to Cloud Run after those checks pass on `main` (and supports manual runs on `main`). It uses GitHub OIDC federation; no service-account key is stored in GitHub. Before it can deploy, configure the following once in project `muse-517800` and GitHub repository `ebyanh/muse.`:
+
+1. Create a deployer service account and a Workload Identity Federation provider restricted to this repository's `main` branch:
+
+	 ```bash
+	 gcloud iam service-accounts create muse-deployer --project=muse-517800
+	 gcloud iam workload-identity-pools create github-actions --location=global --project=muse-517800
+	 gcloud iam workload-identity-pools providers create-oidc github \
+		 --location=global \
+		 --workload-identity-pool=github-actions \
+		 --issuer-uri=https://token.actions.githubusercontent.com \
+		 --attribute-mapping='google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref' \
+		 --attribute-condition="assertion.repository == 'ebyanh/muse.' && assertion.ref == 'refs/heads/main'" \
+		 --project=muse-517800
+	 ```
+
+2. Grant the deployer permission to publish images, update Cloud Run, and act as the runtime service account:
+
+	 ```bash
+	 gcloud projects add-iam-policy-binding muse-517800 \
+		 --member=serviceAccount:muse-deployer@muse-517800.iam.gserviceaccount.com \
+		 --role=roles/run.admin
+	 gcloud artifacts repositories add-iam-policy-binding cloud-run-source-deploy \
+		 --location=us-central1 --project=muse-517800 \
+		 --member=serviceAccount:muse-deployer@muse-517800.iam.gserviceaccount.com \
+		 --role=roles/artifactregistry.writer
+	 gcloud iam service-accounts add-iam-policy-binding muse-runtime@muse-517800.iam.gserviceaccount.com \
+		 --project=muse-517800 \
+		 --member=serviceAccount:muse-deployer@muse-517800.iam.gserviceaccount.com \
+		 --role=roles/iam.serviceAccountUser
+	 gcloud iam service-accounts add-iam-policy-binding muse-deployer@muse-517800.iam.gserviceaccount.com \
+		 --project=muse-517800 \
+		 --member='principalSet://iam.googleapis.com/projects/944888406466/locations/global/workloadIdentityPools/github-actions/attribute.repository/ebyanh/muse.' \
+		 --role=roles/iam.workloadIdentityUser
+	 ```
+
+3. Add these Actions **repository variables** under **Settings → Secrets and variables → Actions → Variables**:
+
+	 | Variable | Value |
+	 | --- | --- |
+	 | `GCP_WIF_PROVIDER` | `projects/944888406466/locations/global/workloadIdentityPools/github-actions/providers/github` |
+	 | `GCP_DEPLOYER_SERVICE_ACCOUNT` | `muse-deployer@muse-517800.iam.gserviceaccount.com` |
+
+The deploy workflow will not authenticate until its Workload Identity Federation provider, service account, IAM bindings, and GitHub repository variables above are configured. It deploys the current single-container configuration. Cloud Run's writable filesystem is ephemeral, so account and upload data are not yet durable across instance replacement; configure persistent database and object storage before treating this as a production service.
+
+## AI Tool Usage
+
+GitHub Copilot in VS Code was used as an AI coding assistant throughout development, from shaping the initial prototype and breaking feature requests into implementation steps to writing and updating code, debugging local behavior, and maintaining setup and project documentation. During the Node/React migration, Copilot assisted with the Express API, React client, and preserving existing account and SQLite data behavior.
+
+AI assistance was used during development, not as a runtime feature: Muse does not send user content to an AI service. Generated changes were checked with project builds, API/browser workflows, dependency audits, and Docker Compose builds where noted. Product decisions, configuration, and final verification remain the responsibility of the project maintainer.
