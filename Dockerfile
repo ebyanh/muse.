@@ -16,6 +16,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY server.js ./server.js
+COPY database.js ./database.js
 COPY --from=build /app/frontend/dist ./frontend/dist
 
 ENV NODE_ENV=production
