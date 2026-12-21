@@ -308,7 +308,7 @@ app.post("/api/auth/signup", async (request, response, next) => {
   let userId;
   try {
     const result = await db.insert(
-      "INSERT INTO users (email, password_hash, email_verified) VALUES (?, ?, 1)",
+      "INSERT INTO users (email, password_hash, email_verified) VALUES (?, ?, TRUE)",
       email,
       makePasswordHash(password),
     );
